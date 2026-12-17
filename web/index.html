@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111214">
+  <meta name="description" content="HOLOCUBE Web OS — Offline Holo Controller & Studio (240x240)">
+  <title>HOLOCUBE / Web OS</title>
+  <link rel="icon" href="data:,">
+  <script>
+    // A weak AP link can drop one asset while the page loads. Reload once instead of running a half-loaded Web OS.
+    addEventListener('error', function (event) {
+      var el = event.target;
+      if (!el || (el.tagName !== 'SCRIPT' && el.tagName !== 'LINK')) return;
+      var key = 'holocubeAssetRetryAt', last = 0;
+      try { last = Number(sessionStorage.getItem(key)) || 0; } catch (_) {}
+      if (Date.now() - last > 20000) {
+        try { sessionStorage.setItem(key, String(Date.now())); } catch (_) {}
+        location.reload();
+        return;
+      }
+      if (document.getElementById('assetRetry')) return;
+      var show = function () {
+        var b = document.createElement('button');
+        b.id = 'assetRetry';
+        b.type = 'button';
+        b.textContent = 'Giao diện chưa tải xong do sóng yếu. Lại gần thiết bị rồi bấm vào đây để tải lại.';
+        b.style.cssText = 'position:fixed;z-index:99;left:12px;right:12px;top:12px;padding:14px;border:1px solid #6b4a1f;border-radius:9px;background:#2a1d0c;color:#ffd9a3;font:14px sans-serif;cursor:pointer';
+        b.onclick = function () { location.reload(); };
+        document.body.appendChild(b);
+      };
+      if (document.body) show(); else addEventListener('DOMContentLoaded', show);
+    }, true);
+  </script>
+  <link rel="stylesheet" href="styles.css?v=38">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9v14l-13 7-13-7V9Z M3 9l13 7 13-7M16 16v14 M3 16l13 7 13-7"/></svg>
+        <div>
+          <strong>HOLOCUBE</strong>
+          <small>Web OS</small>
+        </div>
+      </div>
+
+      <nav class="primary-nav" aria-label="Điều hướng chính">
+        <p class="nav-label">Chính</p>
+        <button class="nav-item is-active" data-view="overview" type="button">
+          <svg aria-hidden="true" fill="currentColor" viewBox="64 64 896 896" focusable="false"><path d="M464 144H160c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16zm-52 268H212V212h200v200zm452-268H560c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16zm-52 268H612V212h200v200zM464 544H160c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V560c0-8.8-7.2-16-16-16zm-52 268H212V612h200v200zm452-268H560c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V560c0-8.8-7.2-16-16-16zm-52 268H612V612h200v200z" /></svg>
+          <span>Tổng quan</span>
+        </button>
+        <button class="nav-item" data-view="media" type="button">
+          <svg aria-hidden="true" fill="currentColor" viewBox="64 64 896 896" focusable="false"><path d="M928 160H96c-17.7 0-32 14.3-32 32v640c0 17.7 14.3 32 32 32h832c17.7 0 32-14.3 32-32V192c0-17.7-14.3-32-32-32zm-40 632H136v-39.9l138.5-164.3 150.1 178L658.1 489 888 761.6V792zm0-129.8L664.2 396.8c-3.2-3.8-9-3.8-12.2 0L424.6 666.4l-144-170.7c-3.2-3.8-9-3.8-12.2 0L136 652.7V232h752v430.2zM304 456a88 88 0 100-176 88 88 0 000 176zm0-116c15.5 0 28 12.5 28 28s-12.5 28-28 28-28-12.5-28-28 12.5-28 28-28z" /></svg>
+          <span>Ảnh &amp; video</span>
+        </button>
+        <button class="nav-item" data-view="studio" type="button">
+          <svg aria-hidden="true" fill="currentColor" viewBox="64 64 896 896" focusable="false"><path d="M880 112H144c-17.7 0-32 14.3-32 32v736c0 17.7 14.3 32 32 32h736c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zm-40 728H184V184h656v656zM340 683v77c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-77c-10.1 3.3-20.8 5-32 5s-21.9-1.8-32-5zm64-198V264c0-4.4-3.6-8-8-8h-48c-4.4 0-8 3.6-8 8v221c10.1-3.3 20.8-5 32-5s21.9 1.8 32 5zm-64 198c10.1 3.3 20.8 5 32 5s21.9-1.8 32-5c41.8-13.5 72-52.7 72-99s-30.2-85.5-72-99c-10.1-3.3-20.8-5-32-5s-21.9 1.8-32 5c-41.8 13.5-72 52.7-72 99s30.2 85.5 72 99zm.1-115.7c.3-.6.7-1.2 1-1.8v-.1l1.2-1.8c.1-.2.2-.3.3-.5.3-.5.7-.9 1-1.4.1-.1.2-.3.3-.4.5-.6.9-1.1 1.4-1.6l.3-.3 1.2-1.2.4-.4c.5-.5 1-.9 1.6-1.4.6-.5 1.1-.9 1.7-1.3.2-.1.3-.2.5-.3.5-.3.9-.7 1.4-1 .1-.1.3-.2.4-.3.6-.4 1.2-.7 1.9-1.1.1-.1.3-.1.4-.2.5-.3 1-.5 1.6-.8l.6-.3c.7-.3 1.3-.6 2-.8.7-.3 1.4-.5 2.1-.7.2-.1.4-.1.6-.2.6-.2 1.1-.3 1.7-.4.2 0 .3-.1.5-.1.7-.2 1.5-.3 2.2-.4.2 0 .3 0 .5-.1.6-.1 1.2-.1 1.8-.2h.6c.8 0 1.5-.1 2.3-.1s1.5 0 2.3.1h.6c.6 0 1.2.1 1.8.2.2 0 .3 0 .5.1.7.1 1.5.2 2.2.4.2 0 .3.1.5.1.6.1 1.2.3 1.7.4.2.1.4.1.6.2.7.2 1.4.4 2.1.7.7.2 1.3.5 2 .8l.6.3c.5.2 1.1.5 1.6.8.1.1.3.1.4.2.6.3 1.3.7 1.9 1.1.1.1.3.2.4.3.5.3 1 .6 1.4 1 .2.1.3.2.5.3.6.4 1.2.9 1.7 1.3s1.1.9 1.6 1.4l.4.4 1.2 1.2.3.3c.5.5 1 1.1 1.4 1.6.1.1.2.3.3.4.4.4.7.9 1 1.4.1.2.2.3.3.5l1.2 1.8s0 .1.1.1a36.18 36.18 0 015.1 18.5c0 6-1.5 11.7-4.1 16.7-.3.6-.7 1.2-1 1.8 0 0 0 .1-.1.1l-1.2 1.8c-.1.2-.2.3-.3.5-.3.5-.7.9-1 1.4-.1.1-.2.3-.3.4-.5.6-.9 1.1-1.4 1.6l-.3.3-1.2 1.2-.4.4c-.5.5-1 .9-1.6 1.4-.6.5-1.1.9-1.7 1.3-.2.1-.3.2-.5.3-.5.3-.9.7-1.4 1-.1.1-.3.2-.4.3-.6.4-1.2.7-1.9 1.1-.1.1-.3.1-.4.2-.5.3-1 .5-1.6.8l-.6.3c-.7.3-1.3.6-2 .8-.7.3-1.4.5-2.1.7-.2.1-.4.1-.6.2-.6.2-1.1.3-1.7.4-.2 0-.3.1-.5.1-.7.2-1.5.3-2.2.4-.2 0-.3 0-.5.1-.6.1-1.2.1-1.8.2h-.6c-.8 0-1.5.1-2.3.1s-1.5 0-2.3-.1h-.6c-.6 0-1.2-.1-1.8-.2-.2 0-.3 0-.5-.1-.7-.1-1.5-.2-2.2-.4-.2 0-.3-.1-.5-.1-.6-.1-1.2-.3-1.7-.4-.2-.1-.4-.1-.6-.2-.7-.2-1.4-.4-2.1-.7-.7-.2-1.3-.5-2-.8l-.6-.3c-.5-.2-1.1-.5-1.6-.8-.1-.1-.3-.1-.4-.2-.6-.3-1.3-.7-1.9-1.1-.1-.1-.3-.2-.4-.3-.5-.3-1-.6-1.4-1-.2-.1-.3-.2-.5-.3-.6-.4-1.2-.9-1.7-1.3s-1.1-.9-1.6-1.4l-.4-.4-1.2-1.2-.3-.3c-.5-.5-1-1.1-1.4-1.6-.1-.1-.2-.3-.3-.4-.4-.4-.7-.9-1-1.4-.1-.2-.2-.3-.3-.5l-1.2-1.8v-.1c-.4-.6-.7-1.2-1-1.8-2.6-5-4.1-10.7-4.1-16.7s1.5-11.7 4.1-16.7zM620 539v221c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V539c-10.1 3.3-20.8 5-32 5s-21.9-1.8-32-5zm64-198v-77c0-4.4-3.6-8-8-8h-48c-4.4 0-8 3.6-8 8v77c10.1-3.3 20.8-5 32-5s21.9 1.8 32 5zm-64 198c10.1 3.3 20.8 5 32 5s21.9-1.8 32-5c41.8-13.5 72-52.7 72-99s-30.2-85.5-72-99c-10.1-3.3-20.8-5-32-5s-21.9 1.8-32 5c-41.8 13.5-72 52.7-72 99s30.2 85.5 72 99zm.1-115.7c.3-.6.7-1.2 1-1.8v-.1l1.2-1.8c.1-.2.2-.3.3-.5.3-.5.7-.9 1-1.4.1-.1.2-.3.3-.4.5-.6.9-1.1 1.4-1.6l.3-.3 1.2-1.2.4-.4c.5-.5 1-.9 1.6-1.4.6-.5 1.1-.9 1.7-1.3.2-.1.3-.2.5-.3.5-.3.9-.7 1.4-1 .1-.1.3-.2.4-.3.6-.4 1.2-.7 1.9-1.1.1-.1.3-.1.4-.2.5-.3 1-.5 1.6-.8l.6-.3c.7-.3 1.3-.6 2-.8.7-.3 1.4-.5 2.1-.7.2-.1.4-.1.6-.2.6-.2 1.1-.3 1.7-.4.2 0 .3-.1.5-.1.7-.2 1.5-.3 2.2-.4.2 0 .3 0 .5-.1.6-.1 1.2-.1 1.8-.2h.6c.8 0 1.5-.1 2.3-.1s1.5 0 2.3.1h.6c.6 0 1.2.1 1.8.2.2 0 .3 0 .5.1.7.1 1.5.2 2.2.4.2 0 .3.1.5.1.6.1 1.2.3 1.7.4.2.1.4.1.6.2.7.2 1.4.4 2.1.7.7.2 1.3.5 2 .8l.6.3c.5.2 1.1.5 1.6.8.1.1.3.1.4.2.6.3 1.3.7 1.9 1.1.1.1.3.2.4.3.5.3 1 .6 1.4 1 .2.1.3.2.5.3.6.4 1.2.9 1.7 1.3s1.1.9 1.6 1.4l.4.4 1.2 1.2.3.3c.5.5 1 1.1 1.4 1.6.1.1.2.3.3.4.4.4.7.9 1 1.4.1.2.2.3.3.5l1.2 1.8v.1a36.18 36.18 0 015.1 18.5c0 6-1.5 11.7-4.1 16.7-.3.6-.7 1.2-1 1.8v.1l-1.2 1.8c-.1.2-.2.3-.3.5-.3.5-.7.9-1 1.4-.1.1-.2.3-.3.4-.5.6-.9 1.1-1.4 1.6l-.3.3-1.2 1.2-.4.4c-.5.5-1 .9-1.6 1.4-.6.5-1.1.9-1.7 1.3-.2.1-.3.2-.5.3-.5.3-.9.7-1.4 1-.1.1-.3.2-.4.3-.6.4-1.2.7-1.9 1.1-.1.1-.3.1-.4.2-.5.3-1 .5-1.6.8l-.6.3c-.7.3-1.3.6-2 .8-.7.3-1.4.5-2.1.7-.2.1-.4.1-.6.2-.6.2-1.1.3-1.7.4-.2 0-.3.1-.5.1-.7.2-1.5.3-2.2.4-.2 0-.3 0-.5.1-.6.1-1.2.1-1.8.2h-.6c-.8 0-1.5.1-2.3.1s-1.5 0-2.3-.1h-.6c-.6 0-1.2-.1-1.8-.2-.2 0-.3 0-.5-.1-.7-.1-1.5-.2-2.2-.4-.2 0-.3-.1-.5-.1-.6-.1-1.2-.3-1.7-.4-.2-.1-.4-.1-.6-.2-.7-.2-1.4-.4-2.1-.7-.7-.2-1.3-.5-2-.8l-.6-.3c-.5-.2-1.1-.5-1.6-.8-.1-.1-.3-.1-.4-.2-.6-.3-1.3-.7-1.9-1.1-.1-.1-.3-.2-.4-.3-.5-.3-1-.6-1.4-1-.2-.1-.3-.2-.5-.3-.6-.4-1.2-.9-1.7-1.3s-1.1-.9-1.6-1.4l-.4-.4-1.2-1.2-.3-.3c-.5-.5-1-1.1-1.4-1.6-.1-.1-.2-.3-.3-.4-.4-.4-.7-.9-1-1.4-.1-.2-.2-.3-.3-.5l-1.2-1.8v-.1c-.4-.6-.7-1.2-1-1.8-2.6-5-4.1-10.7-4.1-16.7s1.5-11.7 4.1-16.7z" /></svg>
+          <span>Tạo hologram</span>
+        </button>
+        <button class="nav-item" data-view="playlist" type="button">
+          <svg aria-hidden="true" fill="currentColor" viewBox="64 64 896 896" focusable="false"><path d="M920 760H336c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h584c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0-568H336c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h584c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 284H336c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h584c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM216 712H100c-2.2 0-4 1.8-4 4v34c0 2.2 1.8 4 4 4h72.4v20.5h-35.7c-2.2 0-4 1.8-4 4v34c0 2.2 1.8 4 4 4h35.7V838H100c-2.2 0-4 1.8-4 4v34c0 2.2 1.8 4 4 4h116c2.2 0 4-1.8 4-4V716c0-2.2-1.8-4-4-4zM100 188h38v120c0 2.2 1.8 4 4 4h40c2.2 0 4-1.8 4-4V152c0-4.4-3.6-8-8-8h-78c-2.2 0-4 1.8-4 4v36c0 2.2 1.8 4 4 4zm116 240H100c-2.2 0-4 1.8-4 4v36c0 2.2 1.8 4 4 4h68.4l-70.3 77.7a8.3 8.3 0 00-2.1 5.4V592c0 2.2 1.8 4 4 4h116c2.2 0 4-1.8 4-4v-36c0-2.2-1.8-4-4-4h-68.4l70.3-77.7a8.3 8.3 0 002.1-5.4V432c0-2.2-1.8-4-4-4z" /></svg>
+          <span>Danh sách phát</span>
+        </button>
+        <p class="nav-label nav-label-spaced">Hệ thống</p>
+        <button class="nav-item" data-view="network" type="button">
+          <svg aria-hidden="true" fill="currentColor" viewBox="64 64 896 896" focusable="false"><path d="M723 620.5C666.8 571.6 593.4 542 513 542s-153.8 29.6-210.1 78.6a8.1 8.1 0 00-.8 11.2l36 42.9c2.9 3.4 8 3.8 11.4.9C393.1 637.2 450.3 614 513 614s119.9 23.2 163.5 61.5c3.4 2.9 8.5 2.5 11.4-.9l36-42.9c2.8-3.3 2.4-8.3-.9-11.2zm117.4-140.1C751.7 406.5 637.6 362 513 362s-238.7 44.5-327.5 118.4a8.05 8.05 0 00-1 11.3l36 42.9c2.8 3.4 7.9 3.8 11.2 1C308 472.2 406.1 434 513 434s205 38.2 281.2 101.6c3.4 2.8 8.4 2.4 11.2-1l36-42.9c2.8-3.4 2.4-8.5-1-11.3zm116.7-139C835.7 241.8 680.3 182 511 182c-168.2 0-322.6 59-443.7 157.4a8 8 0 00-1.1 11.4l36 42.9c2.8 3.3 7.8 3.8 11.1 1.1C222 306.7 360.3 254 511 254c151.8 0 291 53.5 400 142.7 3.4 2.8 8.4 2.3 11.2-1.1l36-42.9c2.9-3.4 2.4-8.5-1.1-11.3zM448 778a64 64 0 10128 0 64 64 0 10-128 0z" /></svg>
+          <span>Wi‑Fi</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="connection-state"><span class="status-dot is-sim" id="apStateDot"></span><span><strong id="apStateLabel">Web AP</strong><small id="apAddress">—</small></span></div>
+        <button class="icon-button" id="settingsButton" aria-label="Mở Cài đặt nâng cao" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a2 2 0 1 1-2.8 2.8l-.1-.1a2 2 0 0 0-3.4 1.4v.2a2 2 0 1 1-4 0v-.2a2 2 0 0 0-3.4-1.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A2 2 0 0 0 1.7 11.6H1.5a2 2 0 1 1 0-4h.2a2 2 0 0 0 1.4-3.4L3 4.1a2 2 0 1 1 2.8-2.8l.1.1A2 2 0 0 0 9.3 0h.2a2 2 0 1 1 4 0v.2a2 2 0 0 0 3.4 1.4l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a2 2 0 0 0 1.4 3.4h.2a2 2 0 1 1 0 4h-.2a2 2 0 0 0-1.7 3.2Z" transform="translate(1 1) scale(.92)"/></svg></button>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="menu-button" id="menuButton" aria-label="Mở menu" aria-controls="sidebar" aria-expanded="false" type="button"><span></span><span></span></button>
+        <div class="breadcrumb"><span>HOLOCUBE</span><i>/</i><strong id="breadcrumbCurrent">Tổng quan</strong></div>
+        <div class="topbar-actions">
+          <span class="live-indicator" id="liveIndicator"><span class="status-dot is-sim" id="liveDot"></span><span id="liveModeLabel">REST API</span></span>
+          <button class="avatar" aria-label="Thông tin chế độ" type="button"><svg aria-hidden="true" fill="currentColor" viewBox="64 64 896 896" focusable="false"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z" /><path d="M464 336a48 48 0 1096 0 48 48 0 10-96 0zm72 112h-48c-4.4 0-8 3.6-8 8v272c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V456c0-4.4-3.6-8-8-8z" /></svg></button>
+        </div>
+      </header>
+
+      <div class="connection-banner" id="connectionBanner" hidden>
+        <div class="connection-banner-text">
+          <strong id="connectionBannerTitle">Mất kết nối thiết bị ESP32</strong>
+          <span id="connectionBannerMsg">Không thể liên hệ REST API (/api/status).</span>
+        </div>
+        <div class="connection-banner-actions">
+          <button class="button button-primary" id="connectionRetryBtn" type="button">Thử kết nối lại</button>
+          <a class="button button-secondary" id="connectionSimLink" href="sim.html">Chế độ mô phỏng (SIM)</a>
+        </div>
+      </div>
+
+      <div class="page" id="pageContent">
+        <div id="overviewView">
+        <p class="eyebrow" id="heroClockRow" hidden>HOLOCUBE WEB OS</p>
+        <section class="ov-player" aria-label="Đang chiếu">
+          <div class="preview-stage-wrap">
+            <div class="preview-stage" id="previewStage" aria-label="Khung xem trước hologram 240 x 240"><img class="preview-custom-image" id="previewCustomImage" alt="Ảnh hologram đang chiếu" hidden><canvas id="aquariumPreview" width="480" height="480" aria-hidden="true"></canvas><div class="stage-caption">240 × 240</div><div class="preview-dimmer" id="previewDimmer" aria-hidden="true"></div><button class="preview-motion-btn" id="previewMotionBtn" type="button" hidden>▶ Xem chuyển động</button></div>
+          </div>
+          <div class="ov-player-info">
+            <p class="ov-context"><span id="ovContext">Xem trước</span> <span class="fake-label" data-sim-badge="true">MÔ PHỎNG</span> <span class="fake-label" id="dashboardPlaylistBadge" hidden>PLAYLIST</span></p>
+            <h1 id="previewTitle">Hồ cá</h1>
+            <p class="ov-sub"><span class="pill pill-live" id="playState"><span class="status-dot"></span><span id="playStateText">Đang phát</span></span></p>
+            <div class="ov-transport">
+              <button class="ov-round" id="ovPrevBtn" type="button" aria-label="Mục trước" title="Mục trước trong danh sách phát"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M18 5 8 12l10 7zM6 5v14"/></svg></button>
+              <button class="ov-round is-main" id="ovPlayBtn" type="button" aria-label="Tạm dừng"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" id="ovPlayIcon"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></button>
+              <button class="ov-round" id="ovNextBtn" type="button" aria-label="Mục tiếp theo" title="Mục tiếp theo trong danh sách phát"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m6 5 10 7-10 7zM18 5v14"/></svg></button>
+            </div>
+            <div class="ov-actions">
+              <button class="button button-secondary" id="aquariumButton" type="button" aria-pressed="false" hidden>Bật hồ cá</button>
+              <button class="button button-secondary" id="openMediaButton" type="button"><svg aria-hidden="true" fill="currentColor" viewBox="64 64 896 896" focusable="false"><path d="M928 160H96c-17.7 0-32 14.3-32 32v640c0 17.7 14.3 32 32 32h832c17.7 0 32-14.3 32-32V192c0-17.7-14.3-32-32-32zm-40 632H136v-39.9l138.5-164.3 150.1 178L658.1 489 888 761.6V792zm0-129.8L664.2 396.8c-3.2-3.8-9-3.8-12.2 0L424.6 666.4l-144-170.7c-3.2-3.8-9-3.8-12.2 0L136 652.7V232h752v430.2zM304 456a88 88 0 100-176 88 88 0 000 176zm0-116c15.5 0 28 12.5 28 28s-12.5 28-28 28-28-12.5-28-28 12.5-28 28-28z" /></svg>Chọn ảnh/video</button>
+              <button class="button button-secondary" id="fullscreenButton" aria-label="Phóng to" title="Phóng to" type="button"><svg aria-hidden="true" fill="currentColor" viewBox="64 64 896 896" focusable="false"><defs><style /></defs><path d="M342 88H120c-17.7 0-32 14.3-32 32v224c0 8.8 7.2 16 16 16h48c8.8 0 16-7.2 16-16V168h174c8.8 0 16-7.2 16-16v-48c0-8.8-7.2-16-16-16zm578 576h-48c-8.8 0-16 7.2-16 16v176H682c-8.8 0-16 7.2-16 16v48c0 8.8 7.2 16 16 16h222c17.7 0 32-14.3 32-32V680c0-8.8-7.2-16-16-16zM342 856H168V680c0-8.8-7.2-16-16-16h-48c-8.8 0-16 7.2-16 16v224c0 17.7 14.3 32 32 32h222c8.8 0 16-7.2 16-16v-48c0-8.8-7.2-16-16-16zM904 88H682c-8.8 0-16 7.2-16 16v48c0 8.8 7.2 16 16 16h174v176c0 8.8 7.2 16 16 16h48c8.8 0 16-7.2 16-16V120c0-17.7-14.3-32-32-32z" /></svg><span>Phóng to</span></button>
+              <button class="text-button" id="resetMediaButton" type="button" hidden>Về hình mặc định</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="ov-controls row" aria-label="Chỉnh nhanh">
+          <div class="col-xl-4">
+            <label class="ov-control-head" for="brightnessInput">Độ sáng<strong id="brightnessValue">82%</strong></label>
+            <div class="ov-bright-row">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--muted)"><circle cx="12" cy="12" r="4"/></svg>
+              <input class="range-input" id="brightnessInput" type="range" min="0" max="100" value="82">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--violet)"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            </div>
+            <button class="button button-secondary" id="dispWakeBtn" type="button" hidden>Bật lại màn hình</button>
+          </div>
+          <div class="col-xl-8">
+            <div class="ov-control-head">Kiểu chuyển động</div>
+            <div class="display-mode-group" id="dispModeGroup" role="group" aria-label="Kiểu chuyển động">
+              <button type="button" data-dmode="eco" title="15 hình/giây">Tiết kiệm</button>
+              <button class="is-selected" type="button" data-dmode="balanced" title="20 hình/giây">Cân bằng</button>
+              <button type="button" data-dmode="performance" title="25 hình/giây">Mượt</button>
+              <button type="button" data-dmode="smooth" title="35 hình/giây">Rất mượt</button>
+              <button type="button" data-dmode="turbo" title="40 hình/giây">Tối đa</button>
+            </div>
+            <p class="ov-hint">Tốc độ khung hình cao có thể làm máy nóng hơn.</p>
+            <details class="ov-fps-custom">
+              <summary>Tự chọn số hình mỗi giây</summary>
+              <label class="studio-slider-row perf-fps-slider-row">
+                <div><span>Số hình mỗi giây</span><strong id="dispCustomFpsVal">20 FPS</strong></div>
+                <input class="range-input" id="dispCustomFpsInput" type="range" min="10" max="40" step="1" value="20" aria-label="Số hình mỗi giây">
+              </label>
+            </details>
+          </div>
+        </section>
+
+        <section class="ov-tiles row" aria-label="Tình trạng máy">
+          <article class="ov-tile col-sm-4"><div class="ov-tile-label">Nhiệt độ</div><div class="ov-tile-value" id="ovTempState">—</div><div class="ov-tile-detail" id="ovTempDetail">Đang chờ máy gửi số liệu</div></article>
+          <article class="ov-tile col-sm-4"><div class="ov-tile-label">Chuyển động</div><div class="ov-tile-value" id="ovMotionState">—</div><div class="ov-tile-detail" id="ovMotionDetail">Đang chờ máy gửi số liệu</div></article>
+          <article class="ov-tile col-sm-4"><div class="ov-tile-label">Bộ nhớ</div><div class="ov-tile-value" id="ovStorageState">—</div><div class="ov-tile-detail" id="ovStorageDetail">Đang chờ máy gửi số liệu</div></article>
+        </section>
+
+        <div class="ov-footer">
+          <div class="ov-wifi"><span class="status-dot" id="ovWifiDot"></span><span id="ovWifiLine">Đang kiểm tra Wi‑Fi…</span></div>
+          <button class="text-button" id="detailsButton" type="button">Kiểm tra màn hình <span>→</span></button>
+        </div>
+
+        <details class="ov-tech" id="ovTechDetails">
+          <summary>Chi tiết kỹ thuật <small>· số liệu gốc cho người rành</small></summary>
+          <div class="ov-tech-body">
+            <section class="hero-grid" aria-label="Thông số thiết bị">
+              <article class="card stat-card">
+                <div class="card-heading"><p class="card-kicker">Thiết bị <span class="fake-label" data-sim-badge="true">MÔ PHỎNG</span></p><span class="status-badge" id="deviceHealthBadge"><span class="status-dot"></span><span id="deviceHealthText">Ready</span></span></div>
+                <div class="device-name"><div class="device-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></div><div><h3>HOLOCUBE-01</h3><p id="hardwareProfile">ESP32-S3</p></div></div>
+                <div class="stat-row"><span>Đã chạy</span><strong id="uptimeValue">—</strong></div>
+                <div class="stat-row"><span>Lý do khởi động lại</span><strong id="resetReasonValue">—</strong></div>
+                <div class="stat-row"><span>Nhiệt độ chip</span><strong id="temperatureValue">—</strong></div>
+                <div class="stat-row"><span>Ngưỡng tự tắt</span><strong id="thermalShutdownThresholdValue">—</strong></div>
+                <div class="stat-row"><span>Media đang phát</span><strong id="currentMedia">—</strong></div>
+                <div class="stat-row"><span>Danh sách phát</span><strong id="overviewPlaylistVal">Không</strong></div>
+                <div class="stat-row"><span></span><span id="overviewPlaylistNote">Không chạy danh sách</span></div>
+                <div class="stat-row"><span>Địa chỉ Wi‑Fi</span><strong id="overviewApIpValue">—</strong></div>
+                <div class="stat-row"><span></span><span id="overviewApMeta">Đang đồng bộ từ thiết bị...</span></div>
+              </article>
+              <article class="card performance-card">
+                <div class="card-heading"><p class="card-kicker">Hiệu năng (FPS) <span class="fake-label" data-sim-badge="true">MÔ PHỎNG</span></p><button class="more-button" aria-label="Mở kiểm tra màn hình" type="button">•••</button></div>
+                <div class="performance-value"><strong id="simulatedFps">—</strong><span>FPS thực tế</span><em id="perfSourceBadge">live</em></div>
+                <div class="sparkline" id="perfSparkline" aria-label="Biểu đồ FPS thực tế"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <div class="chart-labels"><span>Trước</span><span>Bây giờ</span></div>
+                <div class="encode-metrics-grid perf-metrics-row">
+                  <div class="encode-metric"><span>FPS của video</span><strong id="dispSourceFps">N/A</strong></div>
+                  <div class="encode-metric"><span>FPS mục tiêu</span><strong id="dispTargetFps">20 FPS</strong></div>
+                  <div class="encode-metric"><span>FPS đo được</span><strong id="dispActualFps">—</strong></div>
+                </div>
+                <div class="stat-row"><span>FPS preview</span><strong id="previewFps">20</strong></div>
+                <p class="perf-spi-warning" id="perfSpiWarning" hidden></p>
+                <p class="ov-hint" id="controlScopeNote">Đồng bộ trực tiếp với màn hình ESP32</p>
+              </article>
+            </section>
+
+            <div class="hw-monitor-grid">
+              <article class="card hw-monitor-card" id="hwRamCard">
+                <div class="hw-card-head">
+                  <div>
+                    <span class="meta-label">Bộ nhớ chạy chương trình</span>
+                    <h3>SRAM &amp; PSRAM</h3>
+                  </div>
+                  <strong class="hw-card-badge" id="memoryStatusValue">—</strong>
+                </div>
+                <div class="hw-bar-block">
+                  <div class="hw-bar-head">
+                    <span>SRAM (bộ nhớ trong)</span>
+                    <strong id="sramPctLabel">—</strong>
+                  </div>
+                  <div class="hw-bar-track"><span class="hw-bar-fill is-sram" id="sramUsageBar" style="width:0%"></span></div>
+                  <p class="hw-detail-line" id="sramDetailLine">SRAM: Chờ firmware</p>
+                  <p class="hw-sub-line" id="sramSubLine">Min Free Heap: —</p>
+                </div>
+                <div class="hw-bar-block">
+                  <div class="hw-bar-head">
+                    <span>PSRAM (bộ nhớ ngoài)</span>
+                    <strong id="psramPctLabel">—</strong>
+                  </div>
+                  <div class="hw-bar-track"><span class="hw-bar-fill is-psram" id="psramUsageBar" style="width:0%"></span></div>
+                  <p class="hw-detail-line" id="psramDetailLine">PSRAM: Chờ firmware</p>
+                  <p class="hw-sub-line" id="psramSubLine">Đang chờ dữ liệu runtime</p>
+                </div>
+              </article>
+
+              <article class="card hw-monitor-card" id="hwFlashCard">
+                <div class="hw-card-head">
+                  <div>
+                    <span class="meta-label">Bộ nhớ Flash &amp; phân vùng</span>
+                    <h3>Flash</h3>
+                  </div>
+                  <strong class="hw-card-badge" id="storageValue">TBD</strong>
+                </div>
+                <div class="hw-bar-block">
+                  <div class="hw-bar-head">
+                    <span>Phân vùng media (LittleFS)</span>
+                    <strong id="mediaFsPctLabel">—</strong>
+                  </div>
+                  <div class="hw-bar-track"><span class="hw-bar-fill is-flash" id="storageProgressBar" style="width:0%"></span></div>
+                  <p class="hw-sub-line" id="storageCapacityNote">Lấy giới hạn từ API firmware</p>
+                </div>
+                <div class="flash-spec-grid">
+                  <div class="flash-spec-cell"><span>Tổng Flash vật lý</span><strong id="flashTotalVal">N/A</strong></div>
+                  <div class="flash-spec-cell"><span>Firmware (App)</span><strong id="flashFirmwareVal">N/A</strong></div>
+                  <div class="flash-spec-cell"><span>Phân vùng Web</span><strong id="flashWebVal">N/A</strong></div>
+                  <div class="flash-spec-cell"><span>Phân vùng Media</span><strong id="flashMediaPartVal">N/A</strong></div>
+                  <div class="flash-spec-cell"><span>Media đã dùng / trống</span><strong id="flashMediaUsageVal">N/A</strong></div>
+                  <div class="flash-spec-cell"><span>Upload an toàn tối đa</span><strong id="flashUploadLimitVal">N/A</strong></div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </details>
+
+        <details class="section-block advanced-section" id="advancedSettingsSection">
+          <summary class="card advanced-summary">
+            <div>
+              <p class="eyebrow">Dành cho kỹ thuật</p>
+              <h2>Kiểm tra màn hình &amp; khôi phục <span>(màu, điểm ảnh, căn chỉnh)</span></h2>
+            </div>
+            <span class="advanced-chevron" aria-hidden="true">⌄</span>
+          </summary>
+          <div class="card advanced-body">
+            <div class="advanced-grid">
+              <div class="display-test-stage">
+                <canvas id="dispLcdTestCanvas" width="240" height="240"></canvas>
+                <span class="media-preview-placeholder" id="dispLcdTestHint">Chọn mẫu kiểm tra LCD bên cạnh (không lưu vào Media)</span>
+              </div>
+              <div class="advanced-controls-col">
+                <div class="advanced-head-row">
+                  <div>
+                    <span class="meta-label">Kiểm tra màn hình (240×240)</span>
+                    <p class="media-card-meta">Kiểm tra màu, điểm ảnh chết, lưới căn chỉnh và điểm tâm lăng kính.</p>
+                  </div>
+                  <button class="studio-chip-btn" id="dispTestExitBtn" type="button" hidden>Thoát kiểm tra</button>
+                </div>
+                <div class="display-test-buttons" id="dispTestGroup">
+                  <button class="studio-chip-btn" type="button" data-ltest="red">Đỏ</button>
+                  <button class="studio-chip-btn" type="button" data-ltest="green">Xanh lá</button>
+                  <button class="studio-chip-btn" type="button" data-ltest="blue">Xanh dương</button>
+                  <button class="studio-chip-btn" type="button" data-ltest="white">Trắng</button>
+                  <button class="studio-chip-btn" type="button" data-ltest="black">Đen</button>
+                  <button class="studio-chip-btn" type="button" data-ltest="pixel">Điểm ảnh</button>
+                  <button class="studio-chip-btn" type="button" data-ltest="grid">Lưới căn chỉnh</button>
+                  <button class="studio-chip-btn" type="button" data-ltest="center">Điểm tâm</button>
+                </div>
+                <div class="advanced-footer-actions">
+                  <button class="button button-secondary" id="dispWakeBtnAdv" type="button">Bật màn hình qua Web AP</button>
+                  <button class="button button-primary" id="dispResetBtn" type="button">Khôi phục cài đặt màn hình</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+        <button class="button button-primary" id="previewButton" type="button" hidden>Preview</button>
+        </div>
+
+        <section class="media-view" id="mediaView" aria-label="Thư viện Media" hidden>
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">Thư viện <span class="fake-label" data-sim-badge="true">MÔ PHỎNG</span></p>
+              <h1>Ảnh &amp; video</h1>
+              <p class="lede">Những gì đã lưu trên khối hologram. Bấm vào một mục để xem trước hoặc chiếu ngay.</p>
+            </div>
+            <div class="heading-actions">
+              <button class="button button-primary" id="mediaImportToStudioBtn" type="button">Tạo hologram mới <span class="arrow">→</span></button>
+            </div>
+          </div>
+
+          <div class="media-toolbar card">
+            <div class="media-search-wrap">
+              <input class="media-search-input" id="mediaSearchInput" type="search" placeholder="Tìm theo tên hoặc định dạng (PNG, JPG...)" aria-label="Tìm kiếm ảnh trong Media">
+            </div>
+            <div class="media-toolbar-meta">
+              <span class="media-summary-badge" id="mediaLibrarySummary">0 mục · 0 B</span>
+              <span class="media-now-playing" id="mediaNowPlaying">Đang phát: Orbital bloom (mặc định)</span>
+            </div>
+          </div>
+
+          <div class="media-layout">
+            <div class="media-dropzone" id="mediaDropzone">
+              <div class="card media-empty-state" id="mediaEmptyState">
+                <strong>Chưa có ảnh/video nào</strong>
+                <p>Vào mục Tạo hologram để đưa ảnh, GIF hoặc video vào khung 240×240 rồi lưu lại đây.</p>
+                <button class="button button-primary" id="mediaEmptyToStudioBtn" type="button">Tạo hologram mới</button>
+              </div>
+              <div class="media-grid" id="mediaGrid"></div>
+            </div>
+
+            <aside class="card media-preview-panel" id="mediaPreviewCard">
+              <div class="card-heading">
+                <div>
+                  <p class="card-kicker">Xem trước 240 × 240</p>
+                  <h2 id="mediaPreviewName">Chưa chọn ảnh</h2>
+                </div>
+              </div>
+              <div class="media-preview-stage" id="mediaPreviewStage">
+                <img id="mediaPreviewImg" alt="Xem trước ảnh Media 240x240" hidden>
+                <span class="media-preview-placeholder" id="mediaPreviewPlaceholder">Chọn một ảnh trong thư viện để xem trước 240×240</span>
+              </div>
+              <div class="media-preview-details-wrap">
+                <p class="media-preview-details" id="mediaPreviewDetails">Dung lượng và kích thước sẽ hiển thị tại đây.</p>
+                <button class="studio-chip-btn is-selected" id="mediaPreviewPlayBtn" type="button" hidden>❚❚ Tạm dừng</button>
+              </div>
+              <div class="media-preview-actions">
+                <button class="button button-primary" id="mediaPlaySelectedBtn" type="button" disabled>Chiếu lên khối hologram</button>
+                <button class="button button-secondary" id="mediaEditSelectedBtn" type="button" disabled>Chỉnh trong Tạo hologram</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="studio-view" id="studioView" aria-label="Holo Studio chỉnh sửa ảnh và video" hidden>
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">Làm ngay trên trình duyệt · khung 240 × 240</p>
+              <h1>Tạo hologram</h1>
+              <p class="lede">Chọn ảnh, GIF hoặc một đoạn video ngắn (tối đa 5 giây), chỉnh cho vừa khung rồi lưu vào máy.</p>
+            </div>
+            <div class="heading-actions">
+              <button class="button button-secondary" id="studioSampleBtn" type="button">Tạo ảnh mẫu</button>
+              <label class="button button-primary studio-upload-label" for="studioFileInput">Chọn ảnh / GIF / Video <span class="arrow">↑</span></label>
+              <input id="studioFileInput" type="file" accept="image/*,.gif,video/mp4,video/webm,video/quicktime,video/*" hidden>
+            </div>
+          </div>
+
+          <div class="studio-grid">
+            <article class="card studio-canvas-card">
+              <div class="card-heading">
+                <div>
+                  <p class="card-kicker">Canvas đầu ra <span class="fake-label">240 × 240</span></p>
+                  <h2 id="studioFileName">Chưa chọn nội dung</h2>
+                </div>
+                <div class="studio-view-toggles">
+                  <label class="studio-grid-toggle">
+                    <input id="studioGridToggle" type="checkbox" checked>
+                    <span>Lưới căn tâm</span>
+                  </label>
+                  <label class="studio-grid-toggle">
+                    <input id="studioSafeZoneToggle" type="checkbox">
+                    <span>Safe Zone</span>
+                  </label>
+                  <label class="studio-grid-toggle" title="Mô phỏng lượng tử hóa màu RGB565 trên Preview; không làm thay đổi file PNG hoặc MJPEG khi xuất">
+                    <input id="studioRgb565Toggle" type="checkbox">
+                    <span>RGB565 Preview</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="studio-stage-wrap" id="studioDropzone">
+                <div class="studio-canvas-frame">
+                  <canvas id="editorCanvas" width="240" height="240"></canvas>
+                  <div class="studio-grid-overlay" id="studioGridOverlay" aria-hidden="true"></div>
+                  <div class="studio-safe-overlay is-hidden" id="studioSafeZoneOverlay" aria-hidden="true"></div>
+                  <div class="studio-empty-hint" id="studioEmptyHint">
+                    <strong>Kéo thả ảnh hoặc video vào đây</strong>
+                    <span>hỗ trợ ảnh tĩnh &amp; video MP4 / WebM / MOV (cắt tối đa 5s)</span>
+                  </div>
+                </div>
+                <p class="studio-drag-tip">Kéo 1 ngón để di chuyển · Chụm/mở 2 ngón để thu phóng · Nền đen tuyệt đối (#000) sẽ trong suốt trên lăng kính.</p>
+              </div>
+
+              <div class="video-timeline-panel" id="videoTimelinePanel" hidden>
+                <div class="video-controls-bar">
+                  <button class="studio-chip-btn is-selected" id="videoPlayBtn" type="button">▶ Phát</button>
+                  <button class="studio-chip-btn is-selected" id="videoTrimPreviewBtn" type="button" aria-pressed="true">Đoạn cắt</button>
+                  <button class="studio-chip-btn is-selected" id="videoLoopBtn" type="button" aria-pressed="true">Lặp đoạn</button>
+                  <button class="studio-chip-btn" id="videoResetTrimBtn" type="button">Đặt lại cắt</button>
+                </div>
+
+                <div class="video-time-stats">
+                  <span>Bắt đầu: <strong id="videoStartLabel">0.00s</strong></span>
+                  <span>Kết thúc: <strong id="videoEndLabel">0.00s</strong></span>
+                  <span>Độ dài: <strong id="videoSpanLabel">0.00s / 5.0s</strong></span>
+                  <span>Hiện tại: <strong id="videoCurrentLabel">0.00s</strong></span>
+                </div>
+
+                <div class="timeline-track" id="timelineTrack" aria-label="Thanh cắt video tối đa 5 giây">
+                  <div class="timeline-thumbs" id="timelineThumbs"></div>
+                  <div class="timeline-mask timeline-mask-left" id="timelineMaskLeft"></div>
+                  <div class="timeline-mask timeline-mask-right" id="timelineMaskRight"></div>
+                  <div class="timeline-selection" id="timelineSelection">
+                    <div class="timeline-handle timeline-handle-left" id="timelineHandleLeft" role="slider" aria-label="Điểm bắt đầu" tabindex="0"></div>
+                    <div class="timeline-handle timeline-handle-right" id="timelineHandleRight" role="slider" aria-label="Điểm kết thúc" tabindex="0"></div>
+                  </div>
+                  <div class="timeline-playhead" id="timelinePlayhead" aria-label="Con trỏ tua video"><span></span></div>
+                </div>
+
+                <div class="encode-panel" id="studioEncodePanel">
+                  <div class="encode-panel-head">
+                    <span class="meta-label">Smart Export · MJPEG 240×240</span>
+                    <span class="encode-limit-note" id="encodeUploadLimit">Giới hạn upload: Chưa xác định (chờ firmware)</span>
+                  </div>
+
+                  <div class="smart-mode-section">
+                    <div class="smart-mode-head">
+                      <span class="meta-label">Chế độ xuất video</span>
+                      <span class="encode-tips-badge" id="encodeTipsBadge">Balanced</span>
+                    </div>
+                    <div class="smart-mode-grid" id="encodePresetGroup" role="group" aria-label="Chế độ Smart Export">
+                      <button class="smart-mode-btn" type="button" data-epreset="max_fps">
+                        <strong>Max FPS</strong>
+                        <span>Ưu tiên mượt · 30 FPS</span>
+                      </button>
+                      <button class="smart-mode-btn" type="button" data-epreset="high_quality">
+                        <strong>High Quality</strong>
+                        <span>Ưu tiên độ nét · Q88</span>
+                      </button>
+                      <button class="smart-mode-btn" type="button" data-epreset="true_color">
+                        <strong>True Color</strong>
+                        <span>Màu trung thực · Q92</span>
+                      </button>
+                      <button class="smart-mode-btn is-selected" type="button" data-epreset="balanced">
+                        <strong>Balanced</strong>
+                        <span>Cân bằng · Mặc định</span>
+                      </button>
+                      <button class="smart-mode-btn" type="button" data-epreset="storage_saver">
+                        <strong>Storage Saver</strong>
+                        <span>Tiết kiệm bộ nhớ</span>
+                      </button>
+                      <button class="smart-mode-btn" type="button" data-epreset="custom">
+                        <strong>Custom</strong>
+                        <span>Tùy chỉnh thủ công</span>
+                      </button>
+                    </div>
+                    <p class="smart-mode-desc" id="smartModeDesc">Cân bằng hài hòa giữa độ nét, độ mượt và dung lượng lưu trữ.</p>
+                  </div>
+
+                  <details class="encode-custom-drawer" id="smartCustomDrawer">
+                    <summary class="encode-custom-summary">
+                      <span>Thông số kỹ thuật (Custom)</span>
+                      <small id="smartCustomSummaryVal">20 FPS · Q75% · 4:4:4</small>
+                    </summary>
+                    <div class="encode-custom-body">
+                      <div class="encode-controls-grid">
+                        <div>
+                          <span class="meta-label">FPS mục tiêu</span>
+                          <div class="encode-fps-group" id="encodeFpsGroup">
+                            <button type="button" data-efps="10">10</button>
+                            <button type="button" data-efps="15">15</button>
+                            <button class="is-selected" type="button" data-efps="20">20</button>
+                            <button type="button" data-efps="25">25</button>
+                            <button type="button" data-efps="30">30</button>
+                            <button type="button" data-efps="35">35</button>
+                            <button type="button" data-efps="40">40</button>
+                          </div>
+                        </div>
+                        <label class="studio-slider-row">
+                          <div><span>Chất lượng JPEG</span><strong id="encodeQualityVal">75%</strong></div>
+                          <input class="range-input" id="encodeQualityInput" type="range" min="30" max="95" value="75">
+                        </label>
+                      </div>
+
+                      <label class="smart-inline-check">
+                        <input id="encodeChroma444Input" type="checkbox" checked>
+                        <span>Khử bệt màu 4:4:4 (chống đốm xanh/đỏ vùng tối)</span>
+                      </label>
+
+                      <label class="smart-inline-check">
+                        <input id="encodeRgb565CompInput" type="checkbox" checked>
+                        <span>Bù làm tròn RGB565 (giữ sáng vùng tối trên LCD, nền đen không đổi)</span>
+                      </label>
+
+                      <label class="smart-inline-select">
+                        <span>Bộ mã hóa JPEG</span>
+                        <select id="encodeProfileSelect">
+                          <option value="classic" selected>Chuẩn (mặc định)</option>
+                          <option value="aware444">Khớp bộ giải mã 4:4:4 (thử nghiệm)</option>
+                          <option value="aware420">Tốc độ 4:2:0, giảm độ chính xác màu (thử nghiệm)</option>
+                        </select>
+                      </label>
+                    </div>
+                  </details>
+
+                  <div class="smart-preview-card" id="smartExportPreviewCard">
+                    <div class="smart-preview-head">
+                      <span class="meta-label">Smart Export Preview</span>
+                      <span class="smart-size-badge is-estimate" id="smartSizeKindBadge">Ước tính</span>
+                    </div>
+                    <div class="encode-metrics-grid smart-preview-grid">
+                      <div class="encode-metric"><span>FPS mục tiêu</span><strong id="metricTargetFps">20 FPS</strong></div>
+                      <div class="encode-metric"><span>JPEG Quality</span><strong id="metricQuality">Q75%</strong></div>
+                      <div class="encode-metric"><span>Độ phân giải</span><strong id="metricResolution">240 × 240 px</strong></div>
+                      <div class="encode-metric"><span>Thời lượng</span><strong id="metricClipSpan">—</strong></div>
+                      <div class="encode-metric"><span>Số frame</span><strong id="metricFrameCount">—</strong></div>
+                      <div class="encode-metric"><span>Dung lượng dự kiến</span><strong id="metricEstimatedSize">—</strong></div>
+                      <div class="encode-metric"><span>Khoảng sai số</span><strong id="metricEstimateRange">—</strong></div>
+                      <div class="encode-metric"><span>Media còn trống</span><strong id="metricMediaFree">Chưa xác định</strong></div>
+                      <div class="encode-metric"><span>Tối đa được upload</span><strong id="metricAllowedUpload">Chưa xác định</strong></div>
+                      <div class="encode-metric"><span>Còn lại sau lưu</span><strong id="metricRemainingAfter">—</strong></div>
+                      <div class="encode-metric"><span>Thành phẩm thực tế</span><strong id="metricEncodedSize">Chưa mã hóa</strong></div>
+                      <div class="encode-metric"><span>File gốc · Tỷ lệ</span><strong id="metricOrigSize">—</strong></div>
+                    </div>
+                    <span id="metricRatio" hidden></span>
+                  </div>
+
+                  <div class="smart-safety-card" id="smartStorageSafetyCard">
+                    <div class="smart-safety-head">
+                      <span class="meta-label">An toàn bộ nhớ Media (Storage Safety)</span>
+                      <small id="smartSafetySummaryText">Đang chờ thông số Media</small>
+                    </div>
+                    <div class="storage-safety-bar" id="smartStorageBar" role="img" aria-label="Phân bổ bộ nhớ Media khi lưu video">
+                      <span class="seg-used" id="segUsedBar" style="width:0%"></span>
+                      <span class="seg-export" id="segExportBar" style="width:0%"></span>
+                      <span class="seg-available" id="segAvailBar" style="width:0%"></span>
+                      <span class="seg-reserve" id="segReserveBar" style="width:0%"></span>
+                    </div>
+                    <div class="storage-safety-legend">
+                      <span class="legend-item"><i class="dot-used"></i>Đã dùng: <strong id="segUsedVal">—</strong></span>
+                      <span class="legend-item"><i class="dot-export"></i>Sắp lưu: <strong id="segExportVal">—</strong></span>
+                      <span class="legend-item"><i class="dot-available"></i>Còn lại khả dụng: <strong id="segAvailVal">—</strong></span>
+                      <span class="legend-item"><i class="dot-reserve"></i>Dự phòng: <strong id="segReserveVal">—</strong></span>
+                    </div>
+                    <small class="smart-safety-policy" id="smartSafetyPolicyNote">Giới hạn lưu được cập nhật khi có thông tin dung lượng.</small>
+                  </div>
+
+                  <div class="encode-status-banner is-unknown" id="encodeMemoryStatus" role="status" aria-live="polite">
+                    <span class="encode-status-dot" aria-hidden="true"></span>
+                    <div class="encode-status-copy">
+                      <strong id="encodeMemoryTitle">Bộ nhớ ESP32: Chưa xác định</strong>
+                      <small id="encodeMemoryDetail">Đang chờ thông số giới hạn upload từ firmware.</small>
+                    </div>
+                  </div>
+
+                  <div class="smart-suggestions-box" id="smartSafetySuggestions" hidden>
+                    <div class="smart-suggestions-head">
+                      <strong>Đề xuất khắc phục vượt giới hạn (chỉ áp dụng khi bạn chọn):</strong>
+                    </div>
+                    <div class="smart-suggestions-actions" id="smartSuggestionsList"></div>
+                  </div>
+
+                  <div class="encode-stale-notice" id="encodeStaleNotice" role="alert" hidden>
+                    Thiết lập đã thay đổi — bản MJPEG vừa mã hóa không còn phù hợp. Hãy bấm <strong>Mã hóa MJPEG</strong> lại trước khi lưu hoặc upload.
+                  </div>
+
+                  <details class="encode-tips-card" id="encodeTipsCard">
+                    <summary class="encode-tips-summary">
+                      <span class="encode-tips-heading">
+                        <strong>Chi tiết đánh giá &amp; khuyến nghị kỹ thuật</strong>
+                      </span>
+                      <span class="encode-tips-toggle" aria-hidden="true">Mở rộng ▸</span>
+                    </summary>
+                    <div class="encode-tips-body">
+                      <p class="encode-tips-context" id="encodeTipsContext">Chọn video hoặc GIF động để xem phân tích khung hình thực tế.</p>
+                      <ul class="encode-tips-list" id="encodeTipsList"></ul>
+                    </div>
+                  </details>
+
+                  <div class="smart-pipeline-steps" id="smartPipelineSteps" hidden>
+                    <span class="pipeline-step" data-pstep="encode">1. Encode</span>
+                    <span class="pipeline-step" data-pstep="upload">2. Upload</span>
+                    <span class="pipeline-step" data-pstep="validate">3. Validate</span>
+                    <span class="pipeline-step" data-pstep="save">4. Save</span>
+                  </div>
+
+                  <div class="encode-progress-wrap" id="encodeProgressWrap" hidden>
+                    <div class="encode-progress-track"><span id="encodeProgressFill"></span></div>
+                    <small id="encodeProgressText">0 / 0 frame</small>
+                  </div>
+
+                  <div class="encode-actions-bar">
+                    <button class="button button-primary" id="encodeStartBtn" type="button">Mã hóa MJPEG</button>
+                    <button class="button button-secondary" id="encodeCancelBtn" type="button" hidden>Hủy mã hóa</button>
+                    <button class="button button-secondary" id="encodeSaveMediaBtn" type="button" disabled>Lưu vào Media</button>
+                    <button class="button button-secondary" id="encodeDownloadBtn" type="button" disabled>Tải .mjpeg</button>
+                  </div>
+
+                </div>
+              </div>
+
+              <div class="image-compare-bar" id="studioImageCompareBar" hidden>
+                <span class="meta-label">Kiểm tra nén JPEG · Nền tối &amp; Chi tiết (240×240)</span>
+                <div class="image-compare-controls">
+                  <label class="image-compare-q">
+                    <span>JPEG Q</span>
+                    <input class="range-input" id="imageCompareQualityInput" type="range" min="30" max="95" value="85">
+                    <strong id="imageCompareQualityVal">85%</strong>
+                  </label>
+                  <button class="button button-secondary" id="imageCompareBtn" type="button">So sánh Before / After</button>
+                </div>
+              </div>
+
+              <div class="encoded-preview-card" id="encodedPreviewCard" hidden>
+                <div class="encoded-preview-head">
+                  <div class="encoded-preview-title-col">
+                    <div class="encoded-preview-kicker-row">
+                      <span class="meta-label">So sánh Before / After (240×240)</span>
+                      <span class="compare-stale-pill" id="compareStaleBadge" hidden>Kết quả cũ</span>
+                    </div>
+                    <strong id="encodedFrameLabel">Frame 0 / 0 · 0.00s</strong>
+                    <small class="encoded-meta-summary" id="encodedMetaSummary">Q88% · 15 FPS · —</small>
+                  </div>
+                  <div class="compare-tools-col">
+                    <div class="compare-mode-group" id="compareModeGroup" role="group" aria-label="Chế độ xem Before After">
+                      <button class="is-selected" type="button" data-cmode="split">So sánh</button>
+                      <button type="button" data-cmode="before">Before</button>
+                      <button type="button" data-cmode="after">After</button>
+                    </div>
+                    <div class="compare-mode-group" id="compareZoomGroup" role="group" aria-label="Phóng đại kiểm tra pixel">
+                      <button class="is-selected" type="button" data-czoom="1">1× (240px)</button>
+                      <button type="button" data-czoom="2">2×</button>
+                      <button type="button" data-czoom="4">4×</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="compare-viewport" id="compareViewport">
+                  <div class="compare-stage" id="compareStage">
+                    <canvas id="encodedBeforeCanvas" width="240" height="240" aria-label="Khung hình Before trước khi nén JPEG"></canvas>
+                    <img id="encodedPreviewImg" alt="Khung hình After giải mã từ file thành phẩm">
+                    <span class="compare-corner-tag is-before" id="compareBadgeBefore">Before · RAW</span>
+                    <span class="compare-corner-tag is-after" id="compareBadgeAfter">After · MJPEG</span>
+                    <div class="compare-divider" id="compareDivider" role="slider" tabindex="0" aria-label="Thanh trượt so sánh Before và After" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                      <span class="compare-handle" aria-hidden="true">⇄</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="compare-transport-bar" id="compareTransportBar">
+                  <button class="studio-chip-btn is-selected" id="encodedPlayBtn" type="button">❚❚ Tạm dừng</button>
+                  <button class="studio-chip-btn compare-step-btn" id="encodedPrevFrameBtn" type="button" aria-label="Khung hình trước">◀</button>
+                  <input class="range-input compare-scrub-input" id="encodedScrubInput" type="range" min="0" max="0" value="0" aria-label="Tua khung hình so sánh">
+                  <button class="studio-chip-btn compare-step-btn" id="encodedNextFrameBtn" type="button" aria-label="Khung hình tiếp theo">▶</button>
+                </div>
+              </div>
+
+              <div class="studio-footer">
+                <div class="studio-meta">
+                  <span class="meta-label">Thông số xuất</span>
+                  <strong id="studioMeta">240 × 240 px · Sẵn sàng</strong>
+                  <p class="studio-autoflip-note" id="studioAutoFlipNote"><strong>Pepper's Ghost:</strong> Tự động lật dọc khi xuất PNG/MJPEG cho ESP32 (Editor &amp; Preview luôn hiển thị đúng chiều).</p>
+                </div>
+                <div class="studio-actions">
+                  <button class="button button-secondary" id="studioResetBtn" type="button">Đặt lại</button>
+                  <button class="button button-secondary" id="studioExportBtn" type="button">Tải PNG</button>
+                  <button class="button button-secondary" id="studioSaveMediaBtn" type="button">Lưu vào Media</button>
+                  <button class="button button-primary" id="studioApplyBtn" type="button">Áp dụng Preview</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="card studio-controls-card">
+              <div class="card-heading">
+                <div>
+                  <p class="card-kicker">Công cụ xử lý</p>
+                  <h2>Tinh chỉnh hình ảnh</h2>
+                </div>
+              </div>
+
+              <div class="studio-control-group">
+                <span class="meta-label">Chế độ khung (240×240)</span>
+                <div class="studio-segmented" id="studioFitGroup">
+                  <button class="is-selected" data-fit="contain" type="button">Vừa khung (Contain)</button>
+                  <button data-fit="cover" type="button">Lấp đầy (Cover)</button>
+                </div>
+              </div>
+
+              <div class="studio-control-group">
+                <span class="meta-label">Xoay &amp; Lật gương (Pepper's Ghost)</span>
+                <div class="studio-transform-grid">
+                  <button class="studio-chip-btn" id="studioRotateLeft" type="button">↺ Xoay -90°</button>
+                  <button class="studio-chip-btn" id="studioRotateRight" type="button">↻ Xoay +90°</button>
+                  <button class="studio-chip-btn" id="studioFlipX" type="button" aria-pressed="false">⇄ Lật ngang</button>
+                  <button class="studio-chip-btn" id="studioFlipY" type="button" aria-pressed="false">⇅ Lật dọc</button>
+                </div>
+              </div>
+
+              <div class="studio-control-group">
+                <span class="meta-label">Bộ lọc nhanh</span>
+                <div class="studio-preset-grid" id="studioPresetGroup">
+                  <button class="studio-chip-btn is-selected" data-preset="none" type="button">Gốc</button>
+                  <button class="studio-chip-btn" data-preset="natural" type="button">Tự nhiên</button>
+                  <button class="studio-chip-btn" data-preset="vivid" type="button">Sống động</button>
+                  <button class="studio-chip-btn" data-preset="holo" type="button">Hologram</button>
+                  <button class="studio-chip-btn" data-preset="holo_deep" type="button" title="Tăng chiều sâu khối, giữ chi tiết vùng tối và màu đậm hơn cho lăng kính 45°">Hologram Deep</button>
+                  <button class="studio-chip-btn" data-preset="holo_rich" type="button" title="Màu rực đậm ưu tiên phản chiếu Pepper's Ghost 45°, giữ trắng thuần trung tính">Hologram Rich</button>
+                  <button class="studio-chip-btn" data-preset="lcd_calibrated" type="button" title="Bù riêng cho đèn nền ST7789V khi firmware giữ gamma gốc">LCD Cal</button>
+                  <button class="studio-chip-btn" data-preset="violet" type="button">Neon Violet</button>
+                  <button class="studio-chip-btn" data-preset="cyan" type="button">Cyan</button>
+                </div>
+              </div>
+
+              <div class="studio-control-group">
+                <span class="meta-label">Vùng tối của bộ lọc</span>
+                <div class="studio-preset-grid" id="studioShadowGroup">
+                  <button class="studio-chip-btn is-selected" data-shadow="detail" type="button" title="Giữ chi tiết tóc, vải, bóng tối; chỉ ép đen nhiễu cô lập. Nền đen #000000 giữ nguyên.">Giữ chi tiết</button>
+                  <button class="studio-chip-btn" data-shadow="classic" type="button" title="Cách xử lý cũ: toe cong và ngưỡng đen cứng, vùng tối đậm hơn nguồn.">Cổ điển</button>
+                </div>
+              </div>
+
+              <div class="studio-sliders">
+                <label class="studio-slider-row">
+                  <div><span>Thu phóng (Zoom)</span><strong id="studioZoomVal">100%</strong></div>
+                  <input class="range-input" id="studioZoom" type="range" min="50" max="300" value="100">
+                </label>
+                <label class="studio-slider-row">
+                  <div><span>Độ nét (Sharpness)</span><strong id="studioSharpVal">0%</strong></div>
+                  <input class="range-input" id="studioSharpness" type="range" min="0" max="100" value="0">
+                </label>
+                <label class="studio-slider-row">
+                  <div><span>Độ sáng điểm ảnh (Pixel Exposure)</span><strong id="studioBrightVal">0</strong></div>
+                  <input class="range-input" id="studioBrightness" type="range" min="-100" max="100" value="0">
+                </label>
+                <label class="studio-slider-row">
+                  <div><span>Tương phản (Contrast)</span><strong id="studioContrastVal">0</strong></div>
+                  <input class="range-input" id="studioContrast" type="range" min="-100" max="100" value="0">
+                </label>
+                <label class="studio-slider-row">
+                  <div><span>Bão hòa màu (Saturation)</span><strong id="studioSatVal">100%</strong></div>
+                  <input class="range-input" id="studioSaturation" type="range" min="0" max="200" value="100">
+                </label>
+                <label class="studio-slider-row">
+                  <div><span>Khử nền tối (Black Crush)</span><strong id="studioBlackVal">0</strong></div>
+                  <input class="range-input" id="studioBlackCrush" type="range" min="0" max="80" value="0">
+                </label>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="playlist-view" id="playlistView" aria-label="Danh sách phát" hidden>
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">Phát tự động <span class="fake-label" data-sim-badge="true">MÔ PHỎNG</span></p>
+              <h1>Danh sách phát</h1>
+              <p class="lede">Ghép nhiều ảnh và video để máy tự chiếu lần lượt, lặp lại hoặc ngẫu nhiên.</p>
+            </div>
+            <form class="playlist-create-form" id="playlistCreateForm">
+              <input class="media-search-input" id="playlistNewNameInput" type="text" placeholder="Tên danh sách mới..." aria-label="Tên danh sách phát mới">
+              <button class="button button-primary" id="playlistCreateBtn" type="submit">Tạo danh sách</button>
+            </form>
+          </div>
+
+          <div class="playlist-layout">
+            <div class="playlist-left-col">
+              <article class="card playlist-list-card">
+                <div class="card-heading">
+                  <div>
+                    <p class="card-kicker">Các danh sách</p>
+                    <h2 id="playlistListCount">0 playlist</h2>
+                  </div>
+                </div>
+                <div class="playlist-list" id="playlistList"></div>
+              </article>
+
+              <article class="card playlist-picker-card">
+                <div class="card-heading">
+                  <div>
+                    <p class="card-kicker">Thêm từ thư viện</p>
+                    <h2>Nội dung sẵn có</h2>
+                  </div>
+                </div>
+                <div class="playlist-picker-list" id="playlistMediaPicker"></div>
+              </article>
+            </div>
+
+            <article class="card playlist-editor-card">
+              <div class="card-heading">
+                <div>
+                  <p class="card-kicker">Trình điều khiển &amp; Thứ tự phát</p>
+                  <h2 id="playlistActiveTitle">Chưa chọn danh sách</h2>
+                </div>
+                <span class="media-summary-badge" id="playlistTotalDuration">0 mục · 0.0s</span>
+              </div>
+
+              <div class="playlist-now-banner" id="playlistQueueBanner">Chọn hoặc tạo một danh sách để phát.</div>
+
+              <div class="playlist-controls-bar">
+                <button class="studio-chip-btn" id="playlistPrevBtn" type="button" disabled>⏮ Trước</button>
+                <button class="studio-chip-btn is-selected" id="playlistPlayBtn" type="button" disabled>▶ Phát</button>
+                <button class="studio-chip-btn" id="playlistNextBtn" type="button" disabled>Sau ⏭</button>
+                <button class="studio-chip-btn" id="playlistLoopBtn" type="button" aria-pressed="true" disabled>🔁 Lặp</button>
+                <button class="studio-chip-btn" id="playlistShuffleBtn" type="button" aria-pressed="false" disabled>🔀 Ngẫu nhiên</button>
+              </div>
+
+              <label class="studio-slider-row playlist-img-duration-row">
+                <div><span>Thời gian hiển thị ảnh tĩnh</span><strong id="playlistImgDurVal">5s</strong></div>
+                <input class="range-input" id="playlistImgDurationInput" type="range" min="2" max="30" value="5" disabled>
+              </label>
+
+              <div class="playlist-queue-list" id="playlistItemsList"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="network-view" id="networkView" aria-label="Cài đặt Wi-Fi" hidden>
+          <div class="page-heading">
+            <h1>Wi‑Fi của khối hologram <span class="fake-label" data-sim-badge="true">MÔ PHỎNG</span></h1>
+          </div>
+
+          <div class="network-notice-banner" id="netNotice" role="status" hidden></div>
+          <div class="network-reconnect-banner" id="netReconnectBanner" role="status" hidden>
+            <div>
+              <strong>Đang áp dụng cấu hình Wi-Fi</strong>
+              <p class="media-card-meta" id="netReconnectText"></p>
+            </div>
+            <div class="network-actions-row">
+              <a class="network-access-link" id="netPendingUrl">Mở địa chỉ mới</a>
+              <button class="studio-chip-btn" id="netCopyPendingUrlBtn" type="button">Sao chép địa chỉ mới</button>
+            </div>
+          </div>
+
+          <article class="card network-card">
+            <form class="network-form" id="netApForm">
+              <label class="network-field">
+                <span>Tên Wi-Fi</span>
+                <input class="media-search-input" id="netApSsidInput" type="text" maxlength="32" required>
+              </label>
+
+              <label class="network-field">
+                <span>Mật khẩu Wi-Fi</span>
+                <input class="media-search-input" id="netApPassInput" type="password" minlength="8" maxlength="63"
+                       autocomplete="new-password" placeholder="Để trống nếu muốn giữ mật khẩu cũ">
+              </label>
+
+              <fieldset class="network-field network-ip-fieldset">
+                <legend>Địa chỉ IP</legend>
+                <div class="network-ip-row">
+                  <span class="network-ip-prefix">192.168.</span>
+                  <input class="media-search-input" id="netApIpSubnet" type="text" inputmode="numeric" pattern="[0-9]{1,3}"
+                         maxlength="3" required aria-label="Cụm số thứ ba của IP" aria-describedby="netApIpFeedback">
+                  <span aria-hidden="true">.</span>
+                  <input class="media-search-input" id="netApIpHost" type="text" inputmode="numeric" pattern="[0-9]{1,3}"
+                         maxlength="3" required aria-label="Cụm số cuối của IP" aria-describedby="netApIpFeedback">
+                </div>
+                <p class="network-validation-note" id="netApIpFeedback" aria-live="polite"></p>
+              </fieldset>
+
+              <div class="network-actions-row">
+                <button class="button button-primary" id="netApSaveBtn" type="submit" disabled>Lưu thay đổi</button>
+                <button class="button button-secondary" id="netApResetIpBtn" type="button" disabled>Khôi phục IP mặc định</button>
+              </div>
+            </form>
+          </article>
+        </section>
+
+        <footer class="page-footer"><span>HOLOCUBE Web OS <b>·</b> điều khiển khối hologram 240 × 240</span><div class="footer-network"><a id="netApIp" class="network-access-link" hidden></a><button class="text-button" id="netApCopyUrlBtn" type="button" hidden>Sao chép địa chỉ</button><span id="footerModeStatus">REST API <i class="status-dot is-sim"></i> Chờ kết nối ESP32</span></div></footer>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="api-adapter.js?v=36"></script>
+  <script src="gif-decoder.js?v=27"></script>
+  <script src="media-encoder.js?v=30"></script>
+  <script src="smart-export.js?v=1"></script>
+  <script src="app.js?v=62"></script>
+</body>
+</html>
